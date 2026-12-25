@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b1327">
+<meta name="robots" content="noindex">
+<title>PointIt · Défi entre amis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;text-align:center;font:17px/1.48 ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:white;background:radial-gradient(ellipse at 50% 29%,#163e7e,transparent 55%),#0b1327;display:grid;place-items:center}
+main{width:min(100%,450px);padding:28px 24px}header{font-size:26px;font-weight:950;letter-spacing:-1px}b{color:#ffcb48}
+svg{display:block;width:75%;max-height:28svh;margin:24px auto 10px;overflow:visible}
+h1{font-size:clamp(30px,8vw,39px);line-height:1.08;margin:18px 0 12px;letter-spacing:-1.4px}p{color:#c6d6ef;margin:0 auto 22px;max-width:32ch}
+a,button{display:block;color:#ceeeff;background:none;text-decoration:none;cursor:pointer;font:inherit;font-weight:750;margin:10px 0;padding:12px;width:100%;border:0;border-radius:18px}
+#open{background:#ffcb48;color:#0b1327;box-shadow:0 4px #af7c22;padding:16px}button{background:#ffffff0d;border:1px solid #ffffff24;margin-top:16px}
+#store{font-size:15px}small{display:block;color:#adc0df;font-size:13px}input{width:100%;padding:10px;color:white;background:#192849;border:1px solid #8dcfff;font-size:16px}[hidden]{display:none}
+</style>
+<main>
+<header>Point<b>It</b></header>
+<svg viewBox="0 0 260 200" aria-hidden="true">
+<defs><radialGradient id="sea" cx=".35" cy=".28" r=".74"><stop stop-color="#3397de"/><stop offset=".58" stop-color="#15519a"/><stop offset="1" stop-color="#0a2048"/></radialGradient><clipPath id="disc"><circle r="89" cx="130" cy="100"/></clipPath></defs>
+<circle r="89" cx="130" cy="100" fill="url(#sea)" stroke="#66c9fc" stroke-width="2"/>
+<g clip-path="url(#disc)">
+<path fill="#5fdec2" d="M38 37L76 12 104 20 95 42 80 48 83 61 73 73 51 78 67 100 60 103 38 81ZM68 99l18 6 20 20-11 12-2 14-18 31-7-47-12-17zM112 8l18 8-10 23-20-3zM139 73l15-7 7-25 18-7 14-23 22 15 19 52-22 14-14-11-9 15-13-7-9-12-14 4zM151 86l31 7 5 16 17 3-14 19-6 21-17 9-3-21-9-13-16-3-9-12 6-18z"/>
+<g stroke="white" opacity=".17" fill="none"><ellipse cx="130" cy="100" rx="46" ry="89"/><path d="M41 100h178M53 55h155M53 145h155"/></g></g>
+<g fill="none" stroke-width="3" stroke-linecap="round"><path d="M71 121Q125 -17 215 43" stroke="#ffcb48"/><path d="M71 121Q125 7 203 91" stroke="#ff836c" stroke-dasharray="5 7"/></g>
+<circle cx="71" cy="121" r="6" stroke="white" stroke-width="2" fill="#54edc7"/><path fill="#ffcb48" d="M228 48l-29-21 4 12-12 8z"/><circle cx="203" cy="91" r="5" fill="#ff836c" stroke="white" stroke-width="2"/>
+</svg>
+<h1 id="title">Défi entre amis</h1>
+<p id="desc"></p>
+<a id="open" hidden>Ouvrir dans PointIt</a><button id="copy" hidden>Copier le défi</button>
+<input readonly hidden aria-label="PointIt">
+<a id="store" rel="noreferrer" href="https://apps.apple.com/app/id6754260603">PointIt sur l’App Store ↗</a>
+<small id="tip"></small>
+</main>
+<script>
+const lang = ['fr','es'].includes(navigator.language.slice(0,2))?navigator.language.slice(0,2):'en';
+document.documentElement.lang = lang;
+const t=(fr,en,es)=>({fr,en,es})[lang], el=id=>document.getElementById(id);
+const code=location.hash.slice(1), valid=/^([A-Za-z0-9_-]{47}|[A-Za-z0-9_-]{50})$/.test(code);
+const replay=valid&&code.length===50;
+document.title=el('title').textContent=replay?t('Vos deux vols en 3D','Both flights in 3D','Los dos vuelos en 3D'):t('Défi entre amis','Friend challenge','Reto entre amigos');
+el('desc').textContent=!valid?t('Ouvre le lien complet de ton ami pour jouer.','Open the entire link from your friend to play.','Abre el enlace completo de tu amigo para jugar.'):replay?t('Comparez vos trajectoires et découvrez le meilleur cap.','Compare your routes and see who got closer.','Comparad las rutas y descubrid quién se acercó más.'):t('Un ami a déjà choisi son cap. À toi de viser depuis la même ville !','A friend has picked a heading. Aim from the same city and see who wins!','Tu amigo ya eligió su rumbo. ¡Apunta desde la misma ciudad!');
+el('store').textContent=t('PointIt sur l’App Store ↗','PointIt on the App Store ↗','PointIt en el App Store ↗');
+if(valid){
+const a=el('open'),b=el('copy');
+a.hidden=b.hidden=false;a.href='pointit://challenge/'+code;
+a.textContent=t('Ouvrir dans PointIt','Open in PointIt','Abrir en PointIt');
+b.textContent=t('Copier le lien','Copy link','Copiar enlace');
+b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);b.textContent=t('Lien copié ✓','Link copied ✓','Enlace copiado ✓')}catch{const input=document.querySelector('input');input.hidden=false;input.value=location.href;input.select()}};
+el('tip').textContent=t('Une version de PointIt avec les défis est nécessaire. Si le lien ne s’ouvre pas, copie-le puis colle-le dans « Défier un ami ».','Requires a version of PointIt with challenges. If the link won’t open, copy it and paste it in “Challenge a friend”.','Necesitas una versión de PointIt con retos. Si el enlace no se abre, cópialo y pégalo en «Retar a un amigo».');
+}
+window.addEventListener('hashchange',()=>location.reload());
+</script>
+</html>
