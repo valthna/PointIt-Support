@@ -37,18 +37,23 @@ a,button{display:block;color:#ceeeff;background:none;text-decoration:none;cursor
 const lang = ['fr','es'].includes(navigator.language.slice(0,2))?navigator.language.slice(0,2):'en';
 document.documentElement.lang = lang;
 const t=(fr,en,es)=>({fr,en,es})[lang], el=id=>document.getElementById(id);
-const code=location.hash.slice(1), valid=/^([A-Za-z0-9_-]{47}|[A-Za-z0-9_-]{50})$/.test(code);
+const code=location.hash.slice(1), room=/^room-[234678][0-9]{6}$/.test(code),valid=room||/^([A-Za-z0-9_-]{47}|[A-Za-z0-9_-]{50})$/.test(code);
 const replay=valid&&code.length===50;
 document.title=el('title').textContent=replay?t('Vos deux vols en 3D','Both flights in 3D','Los dos vuelos en 3D'):t('Défi entre amis','Friend challenge','Reto entre amigos');
 el('desc').textContent=!valid?t('Ouvre le lien complet de ton ami pour jouer.','Open the entire link from your friend to play.','Abre el enlace completo de tu amigo para jugar.'):replay?t('Comparez vos trajectoires et découvrez le meilleur cap.','Compare your routes and see who got closer.','Comparad las rutas y descubrid quién se acercó más.'):t('Un ami a déjà choisi son cap. À toi de viser depuis la même ville !','A friend has picked a heading. Aim from the same city and see who wins!','Tu amigo ya eligió su rumbo. ¡Apunta desde la misma ciudad!');
 el('store').textContent=t('PointIt sur l’App Store ↗','PointIt on the App Store ↗','PointIt en el App Store ↗');
 if(valid){
 const a=el('open'),b=el('copy');
-a.hidden=b.hidden=false;a.href='pointit://challenge/'+code;
+a.hidden=b.hidden=false;a.href=room?'pointit://room/'+code.slice(5):'pointit://challenge/'+code;
 a.textContent=t('Ouvrir dans PointIt','Open in PointIt','Abrir en PointIt');
 b.textContent=t('Copier le lien','Copy link','Copiar enlace');
 b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);b.textContent=t('Lien copié ✓','Link copied ✓','Enlace copiado ✓')}catch{const input=document.querySelector('input');input.hidden=false;input.value=location.href;input.select()}};
 el('tip').textContent=t('Une version de PointIt avec les défis est nécessaire. Si le lien ne s’ouvre pas, copie-le puis colle-le dans « Défier un ami ».','Requires a version of PointIt with challenges. If the link won’t open, copy it and paste it in “Challenge a friend”.','Necesitas una versión de PointIt con retos. Si el enlace no se abre, cópialo y pégalo en «Retar a un amigo».');
+if(room){
+document.title=el('title').textContent=t('Salon privé','Private room','Sala privada')+' · '+code.slice(5);
+el('desc').textContent=t('Rejoins tes amis pour jouer en même temps.','Join your friends to play together live.','Únete a tus amigos para jugar a la vez.');
+el('tip').textContent=t('Tu peux aussi saisir ce code dans Entre amis → Chacun le sien → Rejoindre.','You can also join using this code in the multiplayer menu.','También puedes entrar con este código en el menú multijugador.');
+}
 }
 window.addEventListener('hashchange',()=>location.reload());
 </script>
